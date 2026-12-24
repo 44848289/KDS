@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Kitchen Display</title>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #111; color: #fff; }
+        button { padding: 30px; font-size: 24px; width: 100%; margin-bottom: 20px; border-radius: 10px; border: none; cursor: pointer; }
+        .order-btn { background: #3498db; color: white; }
+        .done-btn { background: #27ae60; color: white; }
+        .card { background: #222; padding: 20px; margin-bottom: 10px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .order-text { font-size: 32px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <button class="order-btn" onclick="addOrder()">点菜通知</button>
+    <div id="order-list">加载中...</div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBOEueL4zvGVFN7pTpe8OAzHMlfGE9pZWg",
+            authDomain: "han-s-kds.firebaseapp.com",
+            projectId: "han-s-kds",
+            storageBucket: "han-s-kds.firebasestorage.app",
+            messagingSenderId: "206910355789",
+            appId: "1:206910355789:web:454332be0c3757ba085f04"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const ordersRef = database.ref('orders');
+
+        function addOrder() {
+            ordersRef.push({ text: "需要做菜", time: Date.now() });
+        }
+
+        function removeOrder(id) {
+            ordersRef.child(id).remove();
+        }
+
+        ordersRef.on('value', (snapshot) => {
+            const data = snapshot.val();
+            const container = document.getElementById('order-list');
+            if (!data) {
+                container.innerHTML = '<h2>暂无通知</h2>';
+                return;
+            }
+            container.innerHTML = Object.keys(data).map(key => `
+                <div class="card">
+                    <span class="order-text">${data[key].text}</span>
+                    <button class="done-btn" onclick="removeOrder('${key}')">收到</button>
+                </div>
+            `).join('');
+        });
+    </script>
+</body>
+</html>
